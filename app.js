@@ -6,6 +6,9 @@ const $ = (id) => document.getElementById(id);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KEY = 'sorting_v1';
+const APP_LINK = 'https://t.me/wizard_sorting_hat_bot?startapp';
+const SITE = 'https://akarlova.github.io/sorting-hat/';
+const EMOJI = { G: '🦁', S: '🐍', R: '🦅', H: '🦡' };
 
 // Моменти у відео (секунди): репліки-роздуми і вигук факультету
 const T = { think1: 0.3, think2: 2.7, shout: 5.1, desc: 6.3, after: 7.2 };
@@ -205,6 +208,25 @@ async function init() {
   };
   $('b-name').onclick = submitName;
   $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitName(); });
+  $('b-share').onclick = async () => {
+    const r = await loadResult(); if (!r) return;
+    haptic('tap');
+    const text = `🎩 Розподільчий Капелюх відправив мене до ${EMOJI[r.h]} ${HOUSES[r.h].latin}! А куди потрапиш ти?`;
+    const url = `https://t.me/share/url?url=${encodeURIComponent(APP_LINK)}&text=${encodeURIComponent(text)}`;
+    if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+  };
+  // історія: лише в мобільному Telegram, який це вміє
+  if (tg?.shareToStory && tg.isVersionAtLeast?.('7.8') && ['ios', 'android', 'android_x'].includes(tg.platform)) {
+    $('b-story').hidden = false;
+    $('b-story').onclick = async () => {
+      const r = await loadResult(); if (!r) return;
+      haptic('tap');
+      try {
+        tg.shareToStory(`${SITE}video/${HOUSES[r.h].id}_${r.v}.mp4`,
+          { text: `${EMOJI[r.h]} Капелюх сказав: ${HOUSES[r.h].latin}! А тебе куди? t.me/wizard_sorting_hat_bot` });
+      } catch (e) { $('note').textContent = 'Не вдалося відкрити історії в цій версії Telegram.'; }
+    };
+  }
   $('b-replay').onclick = async () => { const r = await loadResult(); if (r) playSorting(r, true); };
 }
 

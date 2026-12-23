@@ -35,6 +35,7 @@
          font: 600 21px 'Cormorant', serif; color: #1d1405; letter-spacing: .3px;
          background: linear-gradient(180deg, #f5dc9a, #d2a54a 60%, #a8792a); box-shadow: 0 6px 20px rgba(210,165,74,.25); }
   .btn:active { transform: scale(.98); }
+  .btn[hidden] { display: none; }
   .btn.ghost { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1.5px rgba(227,194,122,.6); }
   input { width: 100%; padding: 15px 16px; border-radius: 14px; border: 1.5px solid rgba(227,194,122,.5); outline: none;
           background: rgba(255,255,255,.04); color: var(--ink); font: 600 22px 'Cormorant', serif; text-align: center; }
@@ -112,6 +113,8 @@
     <div class="who reveal" id="who"></div>
     <div class="desc reveal" id="desc"><img id="banner" alt=""><p id="desc-text"></p></div>
     <div class="reveal" id="after">
+      <button class="btn" id="b-share">Поділитися результатом</button>
+      <button class="btn ghost" id="b-story" hidden>Опублікувати в історії</button>
       <button class="btn ghost" id="b-replay">Переглянути ще раз</button>
       <div class="note" id="note"></div>
     </div>
