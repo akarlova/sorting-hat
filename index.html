@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Розподільчий Капелюх</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  @font-face { font-family: 'Cormorant'; font-weight: 600; src: url('fonts/cormorant-garamond-cyrillic-600-normal.woff2') format('woff2'); unicode-range: U+0400-04FF; }
+  @font-face { font-family: 'Cormorant'; font-weight: 600; src: url('fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Cormorant'; font-style: italic; font-weight: 500; src: url('fonts/cormorant-garamond-cyrillic-500-italic.woff2') format('woff2'); unicode-range: U+0400-04FF; }
+  @font-face { font-family: 'Cormorant'; font-style: italic; font-weight: 500; src: url('fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Cinzel'; font-weight: 700; src: url('fonts/cinzel-latin-700-normal.woff2') format('woff2'); }
+
+  :root { --gold: #e3c27a; --gold2: #b98a2e; --ink: #f3e6c8; --bg: #0e0b14; --house: #e3c27a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: #08060c; }
+  html, body { margin: 0; color: var(--ink); }
+  body { min-height: 100vh; font: 600 19px/1.4 'Cormorant', Georgia, serif;
+         background: radial-gradient(120% 70% at 50% 0%, #2a1f12 0%, #120e18 55%, #08060c 100%) no-repeat fixed; }
+  main { max-width: 480px; margin: 0 auto; padding: 18px 18px 40px; }
+  .screen { display: none; animation: fade .5s ease; }
+  .screen.on { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .hatbox { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 1; background: #000;
+            box-shadow: 0 0 0 1px rgba(227,194,122,.25), 0 18px 50px rgba(0,0,0,.6), 0 0 60px rgba(255,170,80,.08); }
+  .hatbox img, .hatbox video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hatbox::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+                   box-shadow: inset 0 0 70px rgba(0,0,0,.65); border-radius: 18px; }
+
+  h1 { font: 600 30px/1.15 'Cormorant', serif; text-align: center; margin: 18px 0 8px; color: var(--gold); letter-spacing: .5px; }
+  .lead { font: italic 500 21px/1.45 'Cormorant', serif; text-align: center; margin: 10px 4px 22px; }
+  .btn { display: block; width: 100%; padding: 15px 18px; margin: 10px 0; border: 0; border-radius: 14px; cursor: pointer;
+         font: 600 21px 'Cormorant', serif; color: #1d1405; letter-spacing: .3px;
+         background: linear-gradient(180deg, #f5dc9a, #d2a54a 60%, #a8792a); box-shadow: 0 6px 20px rgba(210,165,74,.25); }
+  .btn:active { transform: scale(.98); }
+  .btn.ghost { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1.5px rgba(227,194,122,.6); }
+  input { width: 100%; padding: 15px 16px; border-radius: 14px; border: 1.5px solid rgba(227,194,122,.5); outline: none;
+          background: rgba(255,255,255,.04); color: var(--ink); font: 600 22px 'Cormorant', serif; text-align: center; }
+  input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(227,194,122,.15); }
+
+  .progress { text-align: center; font: italic 500 17px 'Cormorant', serif; color: rgba(243,230,200,.6); margin: 6px 0 4px; }
+  .dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 18px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(227,194,122,.2); }
+  .dots i.done { background: var(--gold); }
+  .question { font: 600 27px/1.2 'Cormorant', serif; text-align: center; margin: 8px 0 18px; min-height: 66px; }
+  .opt { display: block; width: 100%; text-align: left; padding: 14px 16px; margin: 10px 0; border-radius: 14px; cursor: pointer;
+         font: 600 19px/1.3 'Cormorant', serif; color: var(--ink); background: rgba(255,255,255,.045);
+         border: 1px solid rgba(227,194,122,.28); transition: background .15s, border-color .15s; }
+  .opt:active, .opt.picked { background: rgba(227,194,122,.18); border-color: var(--gold); }
+
+  .subtitle { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 16px; text-align: center; pointer-events: none;
+              font: italic 500 22px/1.3 'Cormorant', serif; color: #fff4d8; text-shadow: 0 2px 6px #000, 0 0 18px rgba(0,0,0,.8);
+              background: linear-gradient(transparent, rgba(0,0,0,.7)); opacity: 0; transition: opacity .5s; z-index: 2; }
+  .subtitle.on { opacity: 1; }
+  .tapplay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 3;
+             background: rgba(0,0,0,.45); font: 600 22px 'Cormorant', serif; color: var(--gold); border: 0; width: 100%; cursor: pointer; }
+  .tapplay.on { display: flex; }
+
+  .house { text-align: center; margin: 20px 0 6px; opacity: 0; transform: scale(1.3); transition: opacity .5s, transform 1.2s cubic-bezier(.2,.9,.2,1); }
+  .house.on { opacity: 1; transform: none; }
+  .house .name { font: 700 min(40px, 8.6vw)/1.1 'Cinzel', serif; letter-spacing: 3px; white-space: nowrap;
+                 background: linear-gradient(180deg, #fff6d5 0%, #f0c86a 45%, #b98a2e 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+                 filter: drop-shadow(0 0 14px var(--house)) drop-shadow(0 0 30px var(--house)); }
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity .8s, transform .8s; }
+  .reveal.on { opacity: 1; transform: none; }
+  .desc { display: flex; gap: 14px; align-items: center; margin: 18px 0 8px; padding: 14px; border-radius: 16px;
+          background: rgba(255,255,255,.04); border: 1px solid rgba(227,194,122,.2); }
+  .desc img { width: 78px; flex: none; filter: drop-shadow(0 0 12px var(--house)); }
+  .desc p { margin: 0; font: italic 500 20px/1.4 'Cormorant', serif; }
+  .who { text-align: center; font: italic 500 19px 'Cormorant', serif; color: rgba(243,230,200,.7); margin-top: 4px; }
+  .note { text-align: center; font: italic 500 17px 'Cormorant', serif; color: rgba(243,230,200,.55); margin-top: 18px; }
+  .err { color: #ff8f8f; text-align: center; min-height: 22px; font-size: 17px; }
+</style>
+</head>
+<body>
+<main>
+  <!-- 1. Привітання -->
+  <section class="screen" id="s-intro">
+    <div class="hatbox"><img src="img/hat.jpg" alt="Розподільчий Капелюх"></div>
+    <h1>Розподільчий Капелюх</h1>
+    <p class="lead" id="greeting"></p>
+    <button class="btn" id="b-start">Надіти Капелюх</button>
+  </section>
+
+  <!-- 2. Ім'я -->
+  <section class="screen" id="s-name">
+    <div class="hatbox"><img src="img/hat.jpg" alt=""></div>
+    <p class="lead" id="name-prompt"></p>
+    <input id="name" maxlength="40" autocomplete="given-name" placeholder="Ім’я">
+    <div class="err" id="name-err"></div>
+    <button class="btn" id="b-name">Далі</button>
+  </section>
+
+  <!-- 3. Питання -->
+  <section class="screen" id="s-quiz">
+    <div class="progress" id="progress"></div>
+    <div class="dots" id="dots"></div>
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+  </section>
+
+  <!-- 4. Розподіл -->
+  <section class="screen" id="s-sort">
+    <div class="hatbox">
+      <video id="video" playsinline webkit-playsinline preload="auto" poster="img/hat.jpg"></video>
+      <div class="subtitle" id="subtitle"></div>
+      <button class="tapplay" id="tapplay">▶ Почути рішення Капелюха</button>
+    </div>
+    <div class="house" id="house"><div class="name" id="house-name"></div></div>
+    <div class="who reveal" id="who"></div>
+    <div class="desc reveal" id="desc"><img id="banner" alt=""><p id="desc-text"></p></div>
+    <div class="reveal" id="after">
+      <button class="btn ghost" id="b-replay">Переглянути ще раз</button>
+      <div class="note" id="note"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
